@@ -233,9 +233,20 @@ def render_results() -> None:
         orientation="h",
         range_x=[0, 5],
         text="Điểm (1–5)",
+        color="Điểm (1–5)",
+        color_continuous_scale=["#34D399", "#FBBF24", "#FB7185"],
+        range_color=[1, 5],
         title="Các khía cạnh em đã tự đánh giá",
     )
-    chart.update_layout(yaxis={"categoryorder": "total ascending"})
+    chart.update_layout(
+        yaxis={"categoryorder": "total ascending", "title": None},
+        xaxis={"title": None, "gridcolor": "#E8EAF3"},
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font={"color": "#34405E"},
+        coloraxis_showscale=False,
+        margin={"l": 8, "r": 8, "t": 48, "b": 8},
+    )
     st.plotly_chart(chart, width="stretch")
 
     st.subheader(f"Gợi ý dành cho mức độ {level.lower()}")
@@ -314,7 +325,80 @@ def main() -> None:
     st.markdown(
         """
         <style>
-        .block-container {max-width: 1100px; padding-top: 2rem;}
+        :root {
+            --ink: #263451;
+            --muted: #64708A;
+            --purple: #6C63FF;
+            --teal: #18A999;
+            --line: #E5E9F4;
+        }
+        .stApp {
+            background:
+                radial-gradient(ellipse at 8% 0%, rgba(108, 99, 255, .10), transparent 34rem),
+                radial-gradient(ellipse at 95% 12%, rgba(24, 169, 153, .09), transparent 30rem),
+                #F7F8FC;
+            color: var(--ink);
+        }
+        .block-container {max-width: 1100px; padding-top: 2rem; padding-bottom: 3rem;}
+        h1, h2, h3 {color: var(--ink); letter-spacing: -.025em;}
+        h1 {background: linear-gradient(90deg, #554DE0, #159D91); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
+        p, label, [data-testid="stCaptionContainer"] {color: var(--muted);}
+        .stTabs [data-baseweb="tab-list"] {
+            gap: .45rem;
+            padding: .45rem;
+            background: rgba(255, 255, 255, .78);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(38, 52, 81, .05);
+        }
+        .stTabs [data-baseweb="tab"] {
+            height: 2.8rem;
+            padding: 0 1rem;
+            color: var(--muted);
+            border-radius: 11px;
+        }
+        .stTabs [aria-selected="true"] {
+            color: #fff !important;
+            background: linear-gradient(110deg, #6C63FF, #18A999);
+        }
+        [data-testid="stForm"] {
+            padding: 1.25rem 1.4rem;
+            background: rgba(255, 255, 255, .88);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            box-shadow: 0 12px 32px rgba(38, 52, 81, .06);
+        }
+        [data-testid="stMetric"] {
+            padding: 1rem 1.2rem;
+            background: linear-gradient(135deg, #FFFFFF, #F0F1FF);
+            border: 1px solid #E1E3FF;
+            border-radius: 16px;
+        }
+        [data-testid="stAlert"] {border-radius: 14px;}
+        [data-testid="stBaseButton-primary"] {
+            border: 0;
+            border-radius: 11px;
+            background: linear-gradient(110deg, #6C63FF, #18A999);
+            box-shadow: 0 5px 14px rgba(89, 100, 220, .22);
+        }
+        [data-testid="stBaseButton-primary"]:hover {
+            border: 0;
+            filter: brightness(1.06);
+            box-shadow: 0 7px 18px rgba(89, 100, 220, .30);
+        }
+        [data-baseweb="select"] > div, [data-baseweb="input"] > div {
+            border-color: #DDE2F0;
+            border-radius: 10px;
+        }
+        [data-baseweb="select"] > div:focus-within, [data-baseweb="input"] > div:focus-within {
+            border-color: var(--purple);
+            box-shadow: 0 0 0 2px rgba(108, 99, 255, .14);
+        }
+        @media (max-width: 640px) {
+            .block-container {padding: 1.2rem 1rem 2rem;}
+            .stTabs [data-baseweb="tab"] {padding: 0 .65rem; font-size: .85rem;}
+            [data-testid="stForm"] {padding: 1rem;}
+        }
         </style>
         """,
         unsafe_allow_html=True,
