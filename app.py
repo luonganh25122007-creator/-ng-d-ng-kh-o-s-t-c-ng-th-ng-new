@@ -121,11 +121,41 @@ def show_recommendations(level: str) -> None:
 def render_home() -> None:
     """Giới thiệu mục đích và lưu ý của khảo sát."""
     st.title("Ứng dụng Khảo sát và Phân tích Mức độ Căng thẳng của Học sinh")
-    st.subheader("Lắng nghe để học tập cân bằng hơn")
-    st.write(
-        "Ứng dụng giúp học sinh tự nhìn nhận một số áp lực thường gặp trong học tập "
-        "và sinh hoạt, từ đó tham khảo gợi ý chăm sóc bản thân và tìm kiếm hỗ trợ."
-    )
+    intro_col, illustration_col = st.columns([1.35, 0.65])
+    with intro_col:
+        st.subheader("Lắng nghe để học tập cân bằng hơn")
+        st.write(
+            "Ứng dụng giúp học sinh tự nhìn nhận một số áp lực thường gặp trong học tập "
+            "và sinh hoạt, từ đó tham khảo gợi ý chăm sóc bản thân và tìm kiếm hỗ trợ."
+        )
+    with illustration_col:
+        st.markdown(
+            """
+            <div class="hero-illustration" role="img"
+                 aria-label="Minh họa học sinh thư giãn bên quyển sách và chậu cây">
+              <svg viewBox="0 0 360 250" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="181" cy="128" r="103" fill="#F0F1FF"/>
+                <circle cx="260" cy="75" r="24" fill="#E4F6F0"/>
+                <path d="M66 207h234" stroke="#D8DEEF" stroke-width="5" stroke-linecap="round"/>
+                <path d="M128 171c0-25 18-42 45-42s45 17 45 42v32h-90z" fill="#A9E3D0"/>
+                <path d="M164 125h20v22h-20z" rx="8" fill="#E9AE8F"/>
+                <ellipse cx="174" cy="98" rx="37" ry="42" fill="#F3C6A7"/>
+                <path d="M137 99c-5-32 10-53 38-53 27 0 41 18 37 52-9-5-16-16-19-27-12 15-31 23-56 24z" fill="#57445A"/>
+                <path d="M153 99h2m39 0h2" stroke="#493C4C" stroke-width="5" stroke-linecap="round"/>
+                <path d="M165 115c6 6 13 6 19 0" fill="none" stroke="#C56D68" stroke-width="3" stroke-linecap="round"/>
+                <path d="M133 174c-14 3-24 13-27 25m105-25c13 3 22 13 25 25" fill="none" stroke="#E9AE8F" stroke-width="10" stroke-linecap="round"/>
+                <path d="M138 189l34-12 34 12-34 13z" fill="#FFFFFF" stroke="#B6BCEB" stroke-width="2"/>
+                <path d="M172 178v22" stroke="#D8DDF3" stroke-width="2"/>
+                <path d="M78 187h25v18H78z" rx="3" fill="#E9B8C6"/>
+                <path d="M83 186c-5-13 3-21 10-27 2 11 1 17-3 23m5 3c1-13 10-17 18-20-2 11-7 17-16 21" fill="none" stroke="#64B99A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path class="floaty" d="M274 117c-7-8-19 1 0 16 19-15 7-24 0-16z" fill="#F1AFC1"/>
+                <path class="sparkle" d="M91 83l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#F0C96F"/>
+                <circle class="sparkle" cx="265" cy="157" r="4" fill="#B5AFFF"/>
+              </svg>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
     st.info(
         "Khảo sát chỉ mang tính tham khảo, không phải công cụ chẩn đoán hay thay thế "
         "tư vấn chuyên môn. Nếu em đang gặp khó khăn, hãy chia sẻ với người lớn "
@@ -234,7 +264,7 @@ def render_results() -> None:
         range_x=[0, 5],
         text="Điểm (1–5)",
         color="Điểm (1–5)",
-        color_continuous_scale=["#34D399", "#FBBF24", "#FB7185"],
+        color_continuous_scale=["#A8E6CF", "#F6D98B", "#F2B5C4"],
         range_color=[1, 5],
         title="Các khía cạnh em đã tự đánh giá",
     )
@@ -326,30 +356,36 @@ def main() -> None:
         """
         <style>
         :root {
-            --ink: #263451;
-            --muted: #64708A;
-            --purple: #6C63FF;
-            --teal: #18A999;
-            --line: #E5E9F4;
+            --ink: #34415D;
+            --muted: #53617A;
+            --purple: #7772C9;
+            --teal: #579D8E;
+            --line: #E6EAF3;
         }
         .stApp {
             background:
-                radial-gradient(ellipse at 8% 0%, rgba(108, 99, 255, .10), transparent 34rem),
-                radial-gradient(ellipse at 95% 12%, rgba(24, 169, 153, .09), transparent 30rem),
-                #F7F8FC;
+                radial-gradient(ellipse at 8% 0%, rgba(190, 191, 241, .16), transparent 34rem),
+                radial-gradient(ellipse at 95% 12%, rgba(190, 231, 218, .20), transparent 30rem),
+                #FBFCFE;
             color: var(--ink);
         }
         .block-container {max-width: 1100px; padding-top: 2rem; padding-bottom: 3rem;}
         h1, h2, h3 {color: var(--ink); letter-spacing: -.025em;}
-        h1 {background: linear-gradient(90deg, #554DE0, #159D91); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
+        h1 {-webkit-text-fill-color: var(--ink);}
         p, label, [data-testid="stCaptionContainer"] {color: var(--muted);}
+        .hero-illustration {display: flex; justify-content: center; align-items: center; padding: .2rem 0 .6rem;}
+        .hero-illustration svg {display: block; width: 100%; max-width: 340px; height: auto;}
+        .floaty {transform-box: fill-box; transform-origin: center; animation: gentle-float 3s ease-in-out infinite;}
+        .sparkle {transform-box: fill-box; transform-origin: center; animation: gentle-twinkle 2.4s ease-in-out infinite alternate;}
+        @keyframes gentle-float {50% {transform: translateY(-5px);}}
+        @keyframes gentle-twinkle {to {opacity: .45; transform: scale(.82);}}
         .stTabs [data-baseweb="tab-list"] {
             gap: .45rem;
             padding: .45rem;
-            background: rgba(255, 255, 255, .78);
+            background: rgba(255, 255, 255, .88);
             border: 1px solid var(--line);
             border-radius: 16px;
-            box-shadow: 0 8px 24px rgba(38, 52, 81, .05);
+            box-shadow: 0 8px 24px rgba(52, 65, 93, .035);
         }
         .stTabs [data-baseweb="tab"] {
             height: 2.8rem;
@@ -358,46 +394,51 @@ def main() -> None:
             border-radius: 11px;
         }
         .stTabs [aria-selected="true"] {
-            color: #fff !important;
-            background: linear-gradient(110deg, #6C63FF, #18A999);
+            color: #464574 !important;
+            background: #EEEDFF;
         }
         [data-testid="stForm"] {
             padding: 1.25rem 1.4rem;
-            background: rgba(255, 255, 255, .88);
+            background: rgba(255, 255, 255, .94);
             border: 1px solid var(--line);
             border-radius: 18px;
-            box-shadow: 0 12px 32px rgba(38, 52, 81, .06);
+            box-shadow: 0 12px 32px rgba(52, 65, 93, .035);
         }
         [data-testid="stMetric"] {
             padding: 1rem 1.2rem;
-            background: linear-gradient(135deg, #FFFFFF, #F0F1FF);
-            border: 1px solid #E1E3FF;
+            background: linear-gradient(135deg, #FFFFFF, #F5F4FF);
+            border: 1px solid #E9E8F8;
             border-radius: 16px;
         }
         [data-testid="stAlert"] {border-radius: 14px;}
         [data-testid="stBaseButton-primary"] {
-            border: 0;
+            border: 1px solid #E3E2F8;
             border-radius: 11px;
-            background: linear-gradient(110deg, #6C63FF, #18A999);
-            box-shadow: 0 5px 14px rgba(89, 100, 220, .22);
+            color: #464574;
+            background: linear-gradient(110deg, #F0EFFF, #E9F6F1);
+            box-shadow: 0 4px 12px rgba(90, 100, 150, .08);
         }
         [data-testid="stBaseButton-primary"]:hover {
-            border: 0;
-            filter: brightness(1.06);
-            box-shadow: 0 7px 18px rgba(89, 100, 220, .30);
+            border-color: #D7D5F1;
+            color: #39385F;
+            background: linear-gradient(110deg, #E8E7FF, #DFF2EA);
+            box-shadow: 0 6px 15px rgba(90, 100, 150, .12);
         }
         [data-baseweb="select"] > div, [data-baseweb="input"] > div {
-            border-color: #DDE2F0;
+            border-color: #DDE3EF;
             border-radius: 10px;
         }
         [data-baseweb="select"] > div:focus-within, [data-baseweb="input"] > div:focus-within {
-            border-color: var(--purple);
-            box-shadow: 0 0 0 2px rgba(108, 99, 255, .14);
+            border-color: #AAA8DB;
+            box-shadow: 0 0 0 2px rgba(119, 114, 201, .12);
         }
         @media (max-width: 640px) {
             .block-container {padding: 1.2rem 1rem 2rem;}
             .stTabs [data-baseweb="tab"] {padding: 0 .65rem; font-size: .85rem;}
             [data-testid="stForm"] {padding: 1rem;}
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .floaty, .sparkle {animation: none;}
         }
         </style>
         """,
