@@ -318,7 +318,9 @@ def render_survey() -> None:
         return
 
     st.session_state["latest_result"] = response
-    st.success("Đã lưu kết quả. Mở tab **Kết quả & Đề xuất** để xem phân tích.")
+    st.session_state["result_saved_notice"] = True
+    st.session_state["navigate_to_results"] = True
+    st.rerun()
 
 
 def render_results() -> None:
@@ -328,6 +330,9 @@ def render_results() -> None:
     if not result:
         st.info("Em hãy hoàn thành khảo sát để xem kết quả tại đây.")
         return
+
+    if st.session_state.pop("result_saved_notice", False):
+        st.success("Đã lưu kết quả khảo sát. Dưới đây là phần phân tích của bạn.")
 
     total = int(result["Tong_Diem"])
     level = str(result["Muc_do"])
@@ -352,13 +357,18 @@ def render_results() -> None:
         )
 
     st.subheader("Điểm theo nhóm khía cạnh")
-    group_columns = st.columns(4)
-    for column, group in zip(group_columns, group_results):
-        column.metric(
-            group["short_title"],
-            f"{group['average']:.2f}/5",
-            f"{group['score']}/{group['question_count'] * 5} điểm",
-        )
+    for row_start in range(0, len(group_results), 2):
+        group_columns = st.columns(2)
+        for column, group in zip(
+            group_columns, group_results[row_start : row_start + 2]
+        ):
+            with column:
+                st.markdown(f"**{group['title']}**")
+                st.metric(
+                    "Điểm nhóm",
+                    f"{group['score']}/{group['question_count'] * 5}",
+                    f"Trung bình {group['average']:.2f}/5",
+                )
     highest_group = max(group_results, key=lambda group: group["average"])
     st.info(
         f"Nhóm có điểm trung bình cao nhất hiện tại: **{highest_group['short_title']}**. "
@@ -367,40 +377,47 @@ def render_results() -> None:
 
     chart_data = pd.DataFrame(
         {
-            "Nhóm khía cạnh": [group["short_title"] for group in group_results],
+            "Nhóm": [group["title"].split(": ", maxsplit=1)[0] for group in group_results],
+            "Khía cạnh": [group["short_title"] for group in group_results],
             "Điểm trung bình": [group["average"] for group in group_results],
         }
     )
-    chart = px.line_polar(
+    chart = px.bar(
         chart_data,
-        r="Điểm trung bình",
-        theta="Nhóm khía cạnh",
-        line_close=True,
-        range_r=[0, 5],
-        title="Biểu đồ radar điểm trung bình theo nhóm (1–5)",
+        x="Nhóm",
+        y="Điểm trung bình",
+        color="Nhóm",
+        text="Điểm trung bình",
+        hover_data={"Khía cạnh": True},
+        range_y=[0, 5],
+        color_discrete_sequence=["#B8B4E5", "#A8D9C6", "#F0D48A", "#E9B5C4"],
+        title="Điểm trung bình theo nhóm (1–5)",
     )
     chart.update_traces(
-        fill="toself",
-        fillcolor="rgba(174, 170, 229, 0.30)",
-        line={"color": "#807BD0", "width": 3},
-        marker={"color": "#7772C9", "size": 8},
+        texttemplate="%{y:.2f}",
+        textposition="outside",
+        marker_line_color="#E6EAF3",
+        marker_line_width=1,
     )
     chart.update_layout(
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font={"color": "#34405E"},
-        polar={
-            "radialaxis": {
-                "visible": True,
-                "range": [0, 5],
-                "gridcolor": "#E8EAF3",
-                "tickfont": {"color": "#53617A"},
-            },
-            "angularaxis": {"gridcolor": "#E8EAF3"},
+        showlegend=False,
+        xaxis={
+            "title": None,
+            "categoryorder": "array",
+            "categoryarray": ["Nhóm A", "Nhóm B", "Nhóm C", "Nhóm D"],
         },
-        margin={"l": 8, "r": 8, "t": 48, "b": 8},
+        yaxis={
+            "title": "Điểm trung bình",
+            "range": [0, 5],
+            "dtick": 1,
+            "gridcolor": "#E8EAF3",
+        },
+        margin={"l": 8, "r": 8, "t": 56, "b": 8},
     )
-    st.plotly_chart(chart, width="stretch", key="results_radar")
+    st.plotly_chart(chart, width="stretch", key="results_group_columns")
 
     st.subheader(f"Gợi ý dành cho {level.lower()}")
     show_recommendations(level)
@@ -628,8 +645,14 @@ def main() -> None:
         """,
         unsafe_allow_html=True,
     )
+    if st.session_state.pop("navigate_to_results", False):
+        st.session_state["main_navigation"] = "Kết quả & Đề xuất"
+
     home_tab, survey_tab, results_tab, admin_tab = st.tabs(
-        ["Giới thiệu", "Khảo sát", "Kết quả & Đề xuất", "Quản lý"]
+        ["Giới thiệu", "Khảo sát", "Kết quả & Đề xuất", "Quản lý"],
+        key="main_navigation",
+        default="Giới thiệu",
+        on_change="rerun",
     )
     with home_tab:
         render_home()
