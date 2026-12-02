@@ -16,21 +16,64 @@ import streamlit as st
 DATA_FILE = Path(__file__).with_name("stress_data.csv")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "").strip()
 
+QUESTION_GROUPS = [
+    (
+        "Diem_HocTap",
+        "Nhóm A: Áp lực học tập và khối lượng công việc",
+        "Tác nhân từ chương trình học, thi cử và quản lý thời gian.",
+        [
+            "Q1. Bạn cảm thấy khối lượng bài tập, đồ án và lịch thi vượt quá khả năng xử lý của bản thân trong quỹ thời gian hiện có.",
+            "Q2. Bạn gặp khó khăn trong việc tập trung sâu vào bài học hoặc thường xuyên trì hoãn dù biết hạn chót (deadline) đang đến gần.",
+            "Q3. Bạn lo lắng rằng kết quả học tập hiện tại sẽ ảnh hưởng tiêu cực đến mục tiêu điểm số, học bổng hoặc cơ hội nghề nghiệp tương lai.",
+            "Q4. Bạn cảm thấy thời gian dành cho việc học chiếm trọn lịch trình khiến bạn không còn khoảng trống để nghỉ ngơi hoặc theo đuổi sở thích cá nhân.",
+        ],
+    ),
+    (
+        "Diem_KyVong",
+        "Nhóm B: Kỳ vọng bản thân và áp lực xã hội",
+        "Áp lực từ kỳ vọng, sự so sánh đồng trang lứa và chủ nghĩa hoàn hảo.",
+        [
+            "Q5. Bạn cảm thấy áp lực phải đáp ứng kỳ vọng của gia đình hoặc thầy cô về thành tích học tập và sự thành công.",
+            "Q6. Bạn thường tự so sánh tiến độ, thành tích của mình với bạn bè đồng trang lứa và cảm thấy bản thân đang tụt lại phía sau.",
+            "Q7. Bạn tự trách móc hoặc dằn vặt bản thân kéo dài mỗi khi mắc sai lầm nhỏ hoặc không đạt được kết quả như kỳ vọng ban đầu.",
+            "Q8. Bạn ngại chia sẻ những khó khăn, bế tắc trong học tập với gia đình hoặc bạn bè vì sợ bị đánh giá là yếu kém.",
+        ],
+    ),
+    (
+        "Diem_CamXuc",
+        "Nhóm C: Phản ứng cảm xúc và khả năng kiểm soát",
+        "Cảm giác quá tải tinh thần và khả năng điều tiết cảm xúc.",
+        [
+            "Q9. Bạn cảm thấy bồn chồn, lo âu hoặc dễ cáu gắt trước những tình huống phát sinh ngoài kế hoạch trong học tập và cuộc sống.",
+            "Q10. Bạn có cảm giác mọi việc đang chất đống và vượt khỏi tầm kiểm soát của bản thân.",
+            "Q11. Ngay cả khi đang nghỉ ngơi, tâm trí bạn vẫn bị cuốn vào những suy nghĩ lo âu về bài vở hoặc các việc chưa hoàn thành.",
+            "Q12. Bạn cảm thấy mất động lực, trống rỗng hoặc giảm hứng thú với những môn học, hoạt động từng yêu thích.",
+        ],
+    ),
+    (
+        "Diem_TheChat",
+        "Nhóm D: Biểu hiện thể chất và rối loạn sinh hoạt",
+        "Biểu hiện về giấc ngủ, năng lượng và thói quen sinh hoạt.",
+        [
+            "Q13. Bạn gặp các vấn đề về giấc ngủ (khó vào giấc, ngủ chập chờn, thức giấc giữa đêm hoặc dậy sớm nhưng vẫn mệt mỏi).",
+            "Q14. Bạn thường xuyên cảm thấy cạn kiệt năng lượng, đau đầu, căng cứng cơ vai gáy hoặc rối loạn tiêu hóa khi bước vào giai đoạn căng thẳng.",
+            "Q15. Thói quen ăn uống hoặc sinh hoạt của bạn bị xáo trộn rõ rệt (bỏ bữa, ăn uống thiếu kiểm soát hoặc phụ thuộc vào cà phê/đồ uống tăng lực để thức khuya).",
+        ],
+    ),
+]
+
 QUESTIONS = [
-    "Em cảm thấy áp lực vì khối lượng bài tập hoặc lịch học.",
-    "Em lo lắng về điểm số, bài kiểm tra hoặc kết quả học tập.",
-    "Em thường cảm thấy thiếu ngủ hoặc mệt mỏi vì việc học.",
-    "Em khó tập trung hoặc khó thư giãn do lo nghĩ chuyện học.",
-    "Em cảm thấy căng thẳng trong mối quan hệ với bạn bè.",
-    "Em cảm thấy căng thẳng khi giao tiếp với thầy cô.",
+    question
+    for _, _, _, group_questions in QUESTION_GROUPS
+    for question in group_questions
 ]
 
 LIKERT_LABELS = {
-    1: "Không bao giờ",
-    2: "Hiếm khi",
-    3: "Thỉnh thoảng",
-    4: "Thường xuyên",
-    5: "Gần như luôn luôn",
+    1: "Không bao giờ / Hoàn toàn không đúng",
+    2: "Hiếm khi / Ít khi đúng",
+    3: "Thỉnh thoảng / Phân vân",
+    4: "Thường xuyên / Khá đúng",
+    5: "Rất thường xuyên / Hoàn toàn đúng",
 }
 
 DATA_COLUMNS = [
@@ -38,49 +81,57 @@ DATA_COLUMNS = [
     "Họ tên hoặc mã số",
     "Lớp",
     *QUESTIONS,
-    "Tổng điểm",
-    "Mức độ",
+    *(group_key for group_key, _, _, _ in QUESTION_GROUPS),
+    "Tong_Diem",
+    "Muc_do",
 ]
 
 LEVELS = [
-    (11, "Thấp"),
-    (17, "Trung bình"),
-    (23, "Cao"),
-    (30, "Báo động"),
+    (30, "Mức độ thấp (Cân bằng tốt)"),
+    (48, "Mức độ trung bình (Có dấu hiệu áp lực)"),
+    (62, "Mức độ cao (Cần điều chỉnh sớm)"),
+    (75, "Mức độ rất cao (Báo động quá tải)"),
 ]
 
 RECOMMENDATIONS = {
-    "Thấp": [
-        "Duy trì giờ ngủ đều đặn, nghỉ giải lao và các hoạt động em yêu thích.",
-        "Ghi lại việc cần làm; chia bài tập thành các phần nhỏ để dễ bắt đầu.",
-        "Thử Pomodoro: học tập trung 25 phút, nghỉ 5 phút; điều chỉnh cho phù hợp.",
+    "Mức độ thấp (Cân bằng tốt)": [
+        "Duy trì nhịp độ học tập hiện tại và tiếp tục giữ thói quen ngủ đủ giấc.",
+        "Chia nhỏ mục tiêu trong tuần để dễ theo dõi và duy trì khoảng nghỉ hợp lý.",
     ],
-    "Trung bình": [
-        "Lập danh sách việc theo mức độ ưu tiên và chia nhiệm vụ lớn thành bước nhỏ.",
-        "Thử Pomodoro: tập trung 25 phút, nghỉ 5 phút; sau 4 lượt nghỉ dài hơn.",
-        "Thử hít vào nhẹ nhàng 4 nhịp, thở ra 6 nhịp trong vài phút; dừng lại nếu khó chịu.",
-        "Trao đổi với người thân, giáo viên hoặc người em tin tưởng về điều đang gây áp lực.",
+    "Mức độ trung bình (Có dấu hiệu áp lực)": [
+        "Thử quản lý thời gian bằng Pomodoro 25/5 và ma trận Eisenhower để ưu tiên việc cần làm.",
+        "Giảm bớt việc so sánh bản thân với bạn bè; mỗi người có tiến độ và hoàn cảnh riêng.",
+        "Dành ít nhất 30 phút mỗi ngày cho vận động hoặc thư giãn phù hợp với em.",
     ],
-    "Cao": [
-        "Tạm chia nhỏ việc học và ưu tiên ngủ, ăn uống, vận động; tránh cố học liên tục.",
-        "Thử thở chậm, thả lỏng vai và nghỉ ngắn ở nơi yên tĩnh nếu thấy phù hợp.",
-        "Chủ động trao đổi sớm với cha mẹ/người giám hộ, giáo viên chủ nhiệm hoặc tư vấn học đường.",
-        "Cùng người lớn đáng tin cậy rà soát lịch học để giảm tải và tìm hỗ trợ phù hợp.",
+    "Mức độ cao (Cần điều chỉnh sớm)": [
+        "Rà soát lịch học và cắt giảm hoặc lùi các đầu việc chưa cấp bách.",
+        "Thử hít thở chậm hoặc viết nhật ký để nhận diện cảm xúc; dừng lại nếu thấy khó chịu.",
+        "Chia sẻ với bạn bè đáng tin cậy, cố vấn học tập hoặc nhân viên tư vấn học đường.",
     ],
-    "Báo động": [
-        "Hãy báo ngay với cha mẹ/người giám hộ, giáo viên đáng tin cậy hoặc nhân viên tư vấn học đường.",
-        "Nhờ người lớn hỗ trợ sắp xếp gặp chuyên gia sức khỏe tinh thần; em không cần tự giải quyết một mình.",
-        "Nếu em đang không an toàn hoặc có ý nghĩ làm hại bản thân, hãy nói ngay với người lớn ở gần và liên hệ dịch vụ khẩn cấp tại địa phương.",
+    "Mức độ rất cao (Báo động quá tải)": [
+        "Ưu tiên phục hồi thể chất và giấc ngủ; tạm giảm tải các việc không thiết yếu.",
+        "Kết nối với chuyên viên tham vấn tâm lý học đường hoặc phòng công tác sinh viên để được hỗ trợ.",
+        "Nếu em cảm thấy không an toàn, hãy báo ngay với người đáng tin cậy ở gần và liên hệ dịch vụ khẩn cấp tại địa phương.",
     ],
 }
 
 
 def classify_score(score: int) -> str:
-    """Phân loại tổng điểm của 6 câu hỏi theo bốn mức."""
+    """Phân loại tổng điểm của 15 câu hỏi theo bốn mức."""
+    if not 15 <= score <= 75:
+        raise ValueError("Tổng điểm phải nằm trong khoảng từ 15 đến 75.")
     for upper_bound, level in LEVELS:
         if score <= upper_bound:
             return level
-    raise ValueError("Tổng điểm phải nằm trong khoảng từ 6 đến 30.")
+    raise ValueError("Tổng điểm phải nằm trong khoảng từ 15 đến 75.")
+
+
+def calculate_group_scores(answers: dict[str, int]) -> dict[str, int]:
+    """Tính tổng điểm trả lời cho từng nhóm câu hỏi."""
+    return {
+        group_key: sum(answers[question] for question in group_questions)
+        for group_key, _, _, group_questions in QUESTION_GROUPS
+    }
 
 
 def load_data() -> pd.DataFrame:
@@ -93,23 +144,49 @@ def load_data() -> pd.DataFrame:
     except pd.errors.EmptyDataError:
         return pd.DataFrame(columns=DATA_COLUMNS)
 
+    if all(column in data.columns for column in DATA_COLUMNS):
+        extra_columns = [column for column in data.columns if column not in DATA_COLUMNS]
+        return data[[*DATA_COLUMNS, *extra_columns]]
+
+    legacy_metadata = [
+        "Thời gian khảo sát",
+        "Họ tên hoặc mã số",
+        "Lớp",
+        "Tổng điểm",
+        "Mức độ",
+    ]
+    legacy_question_columns = [
+        column for column in data.columns if column not in legacy_metadata
+    ]
+    if (
+        all(column in data.columns for column in legacy_metadata)
+        and len(legacy_question_columns) == 6
+    ):
+        for column in DATA_COLUMNS:
+            if column not in data.columns:
+                data[column] = pd.NA
+        extra_columns = [column for column in data.columns if column not in DATA_COLUMNS]
+        return data[[*DATA_COLUMNS, *extra_columns]]
+
     missing_columns = [column for column in DATA_COLUMNS if column not in data.columns]
-    if missing_columns:
-        raise ValueError(
-            "Tệp dữ liệu thiếu các cột bắt buộc: " + ", ".join(missing_columns)
-        )
-    return data[DATA_COLUMNS]
+    raise ValueError(
+        "Tệp dữ liệu không khớp với biểu mẫu 15 câu hỏi; thiếu các cột: "
+        + ", ".join(missing_columns)
+    )
 
 
 def save_response(response: dict[str, Any]) -> None:
-    """Ghi một phản hồi khảo sát vào cuối tệp CSV."""
-    pd.DataFrame([response], columns=DATA_COLUMNS).to_csv(
-        DATA_FILE,
-        mode="a",
-        header=not DATA_FILE.exists() or DATA_FILE.stat().st_size == 0,
-        index=False,
-        encoding="utf-8-sig",
+    """Lưu phản hồi mới, giữ nguyên cả dữ liệu từ biểu mẫu cũ nếu có."""
+    existing_data = load_data()
+    columns = list(dict.fromkeys([*DATA_COLUMNS, *existing_data.columns]))
+    combined_data = pd.concat(
+        [
+            existing_data.reindex(columns=columns),
+            pd.DataFrame([response]).reindex(columns=columns),
+        ],
+        ignore_index=True,
     )
+    combined_data.to_csv(DATA_FILE, index=False, encoding="utf-8-sig")
 
 
 def show_recommendations(level: str) -> None:
@@ -164,12 +241,13 @@ def render_home() -> None:
     st.markdown(
         """
         **Cách sử dụng**
-        1. Trả lời 6 câu hỏi trong tab **Khảo sát** theo cảm nhận gần đây.
+        1. Trả lời 15 câu hỏi trong tab **Khảo sát** theo cảm nhận gần đây.
         2. Xem điểm, biểu đồ và gợi ý trong tab **Kết quả & Đề xuất**.
         3. Giáo viên/cán bộ được cấp quyền có thể xem thống kê trong tab **Quản lý**.
 
-        Mỗi câu được chấm từ **1 (Không bao giờ)** đến **5 (Gần như luôn luôn)**.
-        Điểm cao hơn thể hiện nhiều dấu hiệu căng thẳng được ghi nhận hơn.
+        Mỗi câu được chấm từ **1** (không bao giờ/hoàn toàn không đúng) đến
+        **5** (rất thường xuyên/hoàn toàn đúng). Điểm cao hơn thể hiện nhiều
+        dấu hiệu căng thẳng được ghi nhận hơn.
         """
     )
 
@@ -177,30 +255,37 @@ def render_home() -> None:
 def render_survey() -> None:
     """Hiển thị biểu mẫu và kiểm tra dữ liệu trước khi lưu."""
     st.header("Khảo sát mức độ căng thẳng")
-    st.caption("Các câu trả lời được lưu trong tệp cục bộ stress_data.csv.")
+    st.caption(
+        "Chọn một mức độ cho mỗi câu. Đây là khảo sát tự đánh giá tham khảo, "
+        "không phải bản PSS/ERQ đã được thẩm định."
+    )
 
     with st.form("stress_survey"):
         student_id = st.text_input(
-            "Họ tên hoặc mã số học sinh",
+            "Họ tên hoặc mã số",
             max_chars=100,
-            help="Chỉ nhập thông tin cần thiết theo hướng dẫn của nhà trường.",
+            help="Chỉ nhập thông tin cần thiết theo hướng dẫn của đơn vị.",
         )
-        class_name = st.text_input("Lớp", max_chars=50)
+        class_name = st.text_input("Lớp / nhóm / đơn vị", max_chars=50)
         answers: dict[str, int | None] = {}
 
-        st.markdown("#### Trong thời gian gần đây, em...")
-        for index, question in enumerate(QUESTIONS):
-            answers[question] = st.selectbox(
-                question,
-                options=[None, *LIKERT_LABELS.keys()],
-                format_func=lambda value: (
-                    "Chọn mức độ" if value is None else f"{value} - {LIKERT_LABELS[value]}"
-                ),
-                key=f"answer_{index}",
-            )
+        for group_key, group_title, group_description, group_questions in QUESTION_GROUPS:
+            st.markdown(f"#### {group_title}")
+            st.caption(group_description)
+            for question in group_questions:
+                answers[question] = st.selectbox(
+                    question,
+                    options=[None, *LIKERT_LABELS.keys()],
+                    format_func=lambda value: (
+                        "Chọn mức độ"
+                        if value is None
+                        else f"{value} điểm - {LIKERT_LABELS[value]}"
+                    ),
+                    key=f"answer_{group_key}_{question.split('.', maxsplit=1)[0]}",
+                )
 
         submitted = st.form_submit_button(
-            "Gửi kết quả và Phân tích", type="primary", width="stretch"
+            "Gửi kết quả và phân tích", type="primary", width="stretch"
         )
 
     if not submitted:
@@ -213,6 +298,7 @@ def render_survey() -> None:
         return
 
     scores = {question: int(answer) for question, answer in answers.items()}
+    group_scores = calculate_group_scores(scores)
     total = sum(scores.values())
     level = classify_score(total)
     response: dict[str, Any] = {
@@ -220,18 +306,19 @@ def render_survey() -> None:
         "Họ tên hoặc mã số": student_id.strip(),
         "Lớp": class_name.strip(),
         **scores,
-        "Tổng điểm": total,
-        "Mức độ": level,
+        **group_scores,
+        "Tong_Diem": total,
+        "Muc_do": level,
     }
 
     try:
         save_response(response)
-    except OSError as error:
+    except (OSError, ValueError, pd.errors.ParserError) as error:
         st.error(f"Không thể lưu kết quả vào {DATA_FILE.name}: {error}")
         return
 
     st.session_state["latest_result"] = response
-    st.success("Đã lưu kết quả khảo sát. Mở tab **Kết quả & Đề xuất** để xem phân tích.")
+    st.success("Đã lưu kết quả. Mở tab **Kết quả & Đề xuất** để xem phân tích.")
 
 
 def render_results() -> None:
@@ -242,44 +329,80 @@ def render_results() -> None:
         st.info("Em hãy hoàn thành khảo sát để xem kết quả tại đây.")
         return
 
-    total = int(result["Tổng điểm"])
-    level = str(result["Mức độ"])
-    st.metric("Tổng điểm căng thẳng", f"{total}/30", level)
+    total = int(result["Tong_Diem"])
+    level = str(result["Muc_do"])
+    st.metric("Tổng điểm khảo sát", f"{total}/75", level)
     st.caption(
         "Mức điểm chỉ phản ánh câu trả lời tại thời điểm khảo sát, "
-        "không phải kết luận y khoa."
+        "không phải kết luận y khoa hay chẩn đoán."
+    )
+
+    group_results = []
+    for group_key, group_title, _, group_questions in QUESTION_GROUPS:
+        group_score = int(result[group_key])
+        group_results.append(
+            {
+                "key": group_key,
+                "title": group_title,
+                "short_title": group_title.split(": ", maxsplit=1)[-1],
+                "score": group_score,
+                "average": group_score / len(group_questions),
+                "question_count": len(group_questions),
+            }
+        )
+
+    st.subheader("Điểm theo nhóm khía cạnh")
+    group_columns = st.columns(4)
+    for column, group in zip(group_columns, group_results):
+        column.metric(
+            group["short_title"],
+            f"{group['average']:.2f}/5",
+            f"{group['score']}/{group['question_count'] * 5} điểm",
+        )
+    highest_group = max(group_results, key=lambda group: group["average"])
+    st.info(
+        f"Nhóm có điểm trung bình cao nhất hiện tại: **{highest_group['short_title']}**. "
+        "Đây là gợi ý để tự nhìn nhận, không khẳng định nguyên nhân duy nhất."
     )
 
     chart_data = pd.DataFrame(
         {
-            "Khía cạnh": QUESTIONS,
-            "Điểm (1–5)": [int(result[question]) for question in QUESTIONS],
+            "Nhóm khía cạnh": [group["short_title"] for group in group_results],
+            "Điểm trung bình": [group["average"] for group in group_results],
         }
     )
-    chart = px.bar(
+    chart = px.line_polar(
         chart_data,
-        x="Điểm (1–5)",
-        y="Khía cạnh",
-        orientation="h",
-        range_x=[0, 5],
-        text="Điểm (1–5)",
-        color="Điểm (1–5)",
-        color_continuous_scale=["#A8E6CF", "#F6D98B", "#F2B5C4"],
-        range_color=[1, 5],
-        title="Các khía cạnh em đã tự đánh giá",
+        r="Điểm trung bình",
+        theta="Nhóm khía cạnh",
+        line_close=True,
+        range_r=[0, 5],
+        title="Biểu đồ radar điểm trung bình theo nhóm (1–5)",
+    )
+    chart.update_traces(
+        fill="toself",
+        fillcolor="rgba(174, 170, 229, 0.30)",
+        line={"color": "#807BD0", "width": 3},
+        marker={"color": "#7772C9", "size": 8},
     )
     chart.update_layout(
-        yaxis={"categoryorder": "total ascending", "title": None},
-        xaxis={"title": None, "gridcolor": "#E8EAF3"},
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font={"color": "#34405E"},
-        coloraxis_showscale=False,
+        polar={
+            "radialaxis": {
+                "visible": True,
+                "range": [0, 5],
+                "gridcolor": "#E8EAF3",
+                "tickfont": {"color": "#53617A"},
+            },
+            "angularaxis": {"gridcolor": "#E8EAF3"},
+        },
         margin={"l": 8, "r": 8, "t": 48, "b": 8},
     )
-    st.plotly_chart(chart, width="stretch")
+    st.plotly_chart(chart, width="stretch", key="results_radar")
 
-    st.subheader(f"Gợi ý dành cho mức độ {level.lower()}")
+    st.subheader(f"Gợi ý dành cho {level.lower()}")
     show_recommendations(level)
 
 
@@ -317,29 +440,90 @@ def render_admin() -> None:
         st.info("Chưa có dữ liệu khảo sát.")
         return
 
-    data["Tổng điểm"] = pd.to_numeric(data["Tổng điểm"], errors="coerce")
-    data = data.dropna(subset=["Tổng điểm"])
+    all_data = data.copy()
+    numeric_columns = ["Tong_Diem", *(group_key for group_key, _, _, _ in QUESTION_GROUPS)]
+    for column in numeric_columns:
+        all_data[column] = pd.to_numeric(all_data[column], errors="coerce")
+    data = all_data.dropna(subset=numeric_columns)
+
     if data.empty:
-        st.info("Tệp chưa có điểm khảo sát hợp lệ.")
-        return
+        st.info(
+            "Chưa có phản hồi hợp lệ theo bộ câu hỏi 15 câu để thống kê. "
+            "Các phản hồi từ biểu mẫu cũ vẫn được giữ lại trong tệp CSV."
+        )
+    else:
+        if len(data) < len(all_data):
+            st.caption(
+                f"Bỏ qua {len(all_data) - len(data)} phản hồi cũ hoặc chưa đủ dữ liệu "
+                "nhóm khi tính thống kê; các phản hồi này vẫn được giữ trong tệp CSV."
+            )
 
-    metric_col, average_col = st.columns(2)
-    metric_col.metric("Số lượt khảo sát", len(data))
-    average_col.metric("Điểm trung bình", f"{data['Tổng điểm'].mean():.1f}/30")
+        group_averages = []
+        for group_key, group_title, _, group_questions in QUESTION_GROUPS:
+            group_averages.append(
+                {
+                    "Nhóm khía cạnh": group_title.split(": ", maxsplit=1)[-1],
+                    "Điểm trung bình (1–5)": (
+                        data[group_key].mean() / len(group_questions)
+                    ),
+                }
+            )
+        group_summary = pd.DataFrame(group_averages).sort_values(
+            "Điểm trung bình (1–5)", ascending=False
+        )
+        highest_group = group_summary.iloc[0]
 
-    class_summary = (
-        data.groupby("Lớp", dropna=False)["Tổng điểm"]
-        .agg(["count", "mean"])
-        .rename(columns={"count": "Số lượt khảo sát", "mean": "Điểm trung bình"})
-        .reset_index()
-    )
-    class_summary["Điểm trung bình"] = class_summary["Điểm trung bình"].round(1)
-    st.subheader("Thống kê theo lớp")
-    st.dataframe(class_summary, width="stretch", hide_index=True)
+        metric_col, average_col, group_col = st.columns(3)
+        metric_col.metric("Số lượt khảo sát", len(data))
+        average_col.metric("Điểm trung bình", f"{data['Tong_Diem'].mean():.1f}/75")
+        group_col.metric(
+            "Nhóm điểm TB cao nhất",
+            highest_group["Nhóm khía cạnh"],
+            f"{highest_group['Điểm trung bình (1–5)']:.2f}/5",
+        )
+
+        st.subheader("Phân tích theo nhóm khía cạnh")
+        st.caption(
+            "Dùng điểm trung bình mỗi câu (1–5) để so sánh công bằng giữa các nhóm "
+            "có số câu hỏi khác nhau."
+        )
+        st.dataframe(group_summary.round(2), width="stretch", hide_index=True)
+        group_chart = px.bar(
+            group_summary,
+            x="Điểm trung bình (1–5)",
+            y="Nhóm khía cạnh",
+            orientation="h",
+            range_x=[0, 5],
+            text="Điểm trung bình (1–5)",
+            color="Điểm trung bình (1–5)",
+            color_continuous_scale=["#A8E6CF", "#F6D98B", "#F2B5C4"],
+            range_color=[1, 5],
+            title="Điểm trung bình theo nhóm",
+        )
+        group_chart.update_layout(
+            yaxis={"categoryorder": "total ascending", "title": None},
+            xaxis={"title": None, "gridcolor": "#E8EAF3"},
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            font={"color": "#34405E"},
+            coloraxis_showscale=False,
+            margin={"l": 8, "r": 8, "t": 48, "b": 8},
+        )
+        st.plotly_chart(group_chart, width="stretch", key="admin_group_scores")
+
+        class_summary = (
+            data.groupby("Lớp", dropna=False)["Tong_Diem"]
+            .agg(["count", "mean"])
+            .rename(columns={"count": "Số lượt khảo sát", "mean": "Điểm trung bình"})
+            .reset_index()
+        )
+        class_summary["Điểm trung bình"] = class_summary["Điểm trung bình"].round(1)
+        st.subheader("Thống kê theo lớp / nhóm / đơn vị")
+        st.dataframe(class_summary, width="stretch", hide_index=True)
 
     st.download_button(
         "Tải dữ liệu CSV",
-        data=data.to_csv(index=False).encode("utf-8-sig"),
+        data=all_data.to_csv(index=False).encode("utf-8-sig"),
         file_name="stress_data.csv",
         mime="text/csv",
     )
