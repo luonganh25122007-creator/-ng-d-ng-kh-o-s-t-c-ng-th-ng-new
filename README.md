@@ -25,6 +25,10 @@ Các khoảng điểm tham khảo: 15–30 (thấp), 31–48 (trung bình), 49�
 63–75 (rất cao). Biểu mẫu này phục vụ tự đánh giá, không phải công cụ chẩn đoán
 hay bản PSS/ERQ đã được thẩm định.
 
+Phần kết quả hiển thị lời khuyên theo mức tổng điểm và theo nhóm có điểm trung
+bình cao nhất; nếu nhiều nhóm đồng hạng, ứng dụng hiển thị lời khuyên cho tất cả
+các nhóm đó. Bảng phân tích liệt kê điểm và điểm trung bình của cả bốn nhóm.
+
 ## Dữ liệu và quyền riêng tư
 
 Kết quả được lưu trong `stress_data.csv` cạnh `app.py`. Tệp này chứa họ tên/mã

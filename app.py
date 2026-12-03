@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from datetime import datetime
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -95,24 +96,65 @@ LEVELS = [
 
 RECOMMENDATIONS = {
     "Mức độ thấp (Cân bằng tốt)": [
-        "Duy trì nhịp độ học tập hiện tại và tiếp tục giữ thói quen ngủ đủ giấc.",
-        "Chia nhỏ mục tiêu trong tuần để dễ theo dõi và duy trì khoảng nghỉ hợp lý.",
+        "Mức 1: Thấp (15–30 điểm) — Trạng thái cân bằng và thích ứng ổn định",
+        "Nhận định: Bạn đang duy trì được nhịp độ học tập và sinh hoạt khá hài hòa; áp lực hiện tại chủ yếu ở mức tạo động lực tích cực hơn là gây quá tải.",
+        "**Giữ nhịp sinh hoạt ổn định:** Giữ vững khung giờ ngủ cố định và duy trì ít nhất 1–2 khoảng thời gian ngắt kết nối hoàn toàn khỏi màn hình/bài vở mỗi tuần.",
+        "**Ghi lại điều đang hiệu quả:** Ghi lại những thói quen đang giúp bạn giữ cân bằng (cách chia lịch tuần, cách chọn lọc việc ưu tiên) để áp dụng lại vào các cao điểm thi cử hoặc giai đoạn chạy đồ án.",
+        "**Điều chỉnh từ sớm:** Quan sát sớm các tín hiệu nhỏ (như ngủ muộn 2–3 ngày liên tiếp hoặc dễ cáu gắt hơn bình thường) để điều chỉnh ngay trước khi điểm số leo thang.",
     ],
     "Mức độ trung bình (Có dấu hiệu áp lực)": [
-        "Thử quản lý thời gian bằng Pomodoro 25/5 và ma trận Eisenhower để ưu tiên việc cần làm.",
-        "Giảm bớt việc so sánh bản thân với bạn bè; mỗi người có tiến độ và hoàn cảnh riêng.",
-        "Dành ít nhất 30 phút mỗi ngày cho vận động hoặc thư giãn phù hợp với em.",
+        "Mức 2: Trung bình (31–48 điểm) — Có dấu hiệu tích lũy áp lực, cần điều chỉnh sớm",
+        "Nhận định: Áp lực bắt đầu tác động rõ hơn tới nhịp độ làm việc hoặc cảm xúc của bạn. Nếu để kéo dài qua nhiều tuần mà không sắp xếp lại, mức căng thẳng rất dễ trượt lên vùng cao.",
+        "**Tách việc theo mức độ khẩn cấp và quan trọng (Ma trận Eisenhower):** Liệt kê toàn bộ đầu việc trong tuần, tách rõ việc bắt buộc làm ngay, việc lên lịch làm theo khung giờ cố định và việc có thể hoãn/lược bớt.",
+        "**Làm việc theo chu kỳ ngắn (Pomodoro 25–50 phút + nghỉ 5–10 phút):** Khi bắt đầu, chỉ đặt mục tiêu hoàn thành một phần việc nhỏ cụ thể (ví dụ: đọc và tóm tắt 1 mục, giải 5 bài tập) thay vì ép bản thân phải làm trọn vẹn cả chương.",
+        "**Giảm “nhiễu” so sánh:** Hạn chế kiểm tra điểm số, tiến độ hoặc cập nhật thành tích của người khác khi đang làm việc; quay lại đo lường tiến độ bằng chính kế hoạch cá nhân của bạn.",
     ],
     "Mức độ cao (Cần điều chỉnh sớm)": [
-        "Rà soát lịch học và cắt giảm hoặc lùi các đầu việc chưa cấp bách.",
-        "Thử hít thở chậm hoặc viết nhật ký để nhận diện cảm xúc; dừng lại nếu thấy khó chịu.",
-        "Chia sẻ với bạn bè đáng tin cậy, cố vấn học tập hoặc nhân viên tư vấn học đường.",
+        "Mức 3: Cao (49–62 điểm) — Quá tải rõ rệt, cần can thiệp và giảm tải chủ động",
+        "Nhận định: Căng thẳng đã ảnh hưởng đáng kể tới sự tập trung, cảm xúc hoặc nhịp sinh hoạt hằng ngày. Lúc này, việc cố gắng “gồng thêm” thường kém hiệu quả hơn việc giảm bớt gánh nặng và tái lập nhịp ổn định.",
+        "**Tái cấu trúc suy nghĩ theo hướng thực tế (CBT):** Khi thấy các ý nghĩ cực đoan xuất hiện (“Mình hỏng hết rồi”, “Không làm xong việc này là thất bại”), hãy tự hỏi: “Bằng chứng thực tế nào ủng hộ suy nghĩ này?”, “Có cách nhìn nào cân bằng và sát thực tế hơn không?”, và “Nếu bạn thân mình rơi vào tình huống này, mình sẽ khuyên gì?”.",
+        "**Cắt giảm đầu việc ngắn hạn:** Tạm gác các hoạt động hoặc mục tiêu chưa thật sự cấp bách trong 1–2 tuần tới để dồn sức cho những đầu việc cốt lõi nhất.",
+        "**Hạ nhiệt cơ thể và cảm xúc trước khi giải quyết vấn đề (SEL):** Khi thấy bồn chồn hoặc bực bội, thử thở chậm (hít vào 4 giây, thở ra 6 giây trong 2–3 phút) hoặc viết nhanh ra giấy điều đang làm bạn vướng mắc trước khi bắt tay vào xử lý.",
+        "**Chủ động tìm sự hỗ trợ:** Trao đổi thẳng thắn với giảng viên/cố vấn học tập về khối lượng bài hoặc chia sẻ với người bạn/người thân đáng tin cậy để không phải tự gánh một mình.",
     ],
     "Mức độ rất cao (Báo động quá tải)": [
-        "Ưu tiên phục hồi thể chất và giấc ngủ; tạm giảm tải các việc không thiết yếu.",
-        "Kết nối với chuyên viên tham vấn tâm lý học đường hoặc phòng công tác sinh viên để được hỗ trợ.",
-        "Nếu em cảm thấy không an toàn, hãy báo ngay với người đáng tin cậy ở gần và liên hệ dịch vụ khẩn cấp tại địa phương.",
+        "Mức 4: Rất cao (63–75 điểm) — Báo động quá tải, ưu tiên phục hồi và kết nối hỗ trợ",
+        "Nhận định: Mức căng thẳng hiện tại đang ở ngưỡng rất cao, có nguy cơ làm suy kiệt cả thể chất lẫn tinh thần nếu tiếp tục kéo dài. Ưu tiên số một lúc này là ổn định lại cơ thể, giấc ngủ và tìm kiếm hỗ trợ phù hợp.",
+        "**Ưu tiên phục hồi nền tảng sinh học:** Đặt giấc ngủ và việc ăn uống đều đặn lên hàng đầu trong vài ngày tới; hạn chế dồn thức khuya liên tục hoặc dùng nhiều chất kích thích để cố kéo sự tỉnh táo.",
+        "**Thu nhỏ phạm vi mục tiêu trong ngày:** Thay vì lên kế hoạch dài hơi gây áp lực, chỉ chọn 1–2 việc tối cần thiết nhất cho ngày hôm nay và cho phép bản thân hoàn thành ở mức “đủ tốt” thay vì cầu toàn.",
+        "**Kết nối hỗ trợ chuyên môn hoặc người đồng hành:** Chủ động liên hệ với dịch vụ tư vấn tâm lý/hỗ trợ sinh viên của trường, chuyên gia tâm lý hoặc người thân gần gũi để được lắng nghe và cùng tháo gỡ sớm.",
     ],
+}
+
+GROUP_RECOMMENDATIONS = {
+    "Diem_HocTap": (
+        "Vấn đề trọng tâm nằm ở quản lý khối lượng và nhịp độ học. Hãy chia nhỏ "
+        "các nhiệm vụ lớn thành bước làm trong 30–45 phút, đặt khung giờ "
+        "“đóng sách vở” rõ ràng trong ngày để tránh làm việc kéo dài kém hiệu quả, "
+        "và trao đổi sớm với giảng viên/nhóm nếu khối lượng hoặc tiến độ vượt quá "
+        "khả năng xử lý hiện tại."
+    ),
+    "Diem_KyVong": (
+        "Vấn đề trọng tâm nằm ở áp lực kỳ vọng và sự so sánh. Hãy tách bạch giữa "
+        "kỳ vọng của người khác/mạng xã hội với năng lực và hoàn cảnh thực tế của "
+        "bạn; tập chấp nhận rằng sai sót là một phần bình thường của quá trình học, "
+        "và thử chia sẻ một phần khó khăn với người đáng tin cậy thay vì giữ im "
+        "lặng một mình."
+    ),
+    "Diem_CamXuc": (
+        "Vấn đề trọng tâm nằm ở điều tiết cảm xúc và sự giằng co trong suy nghĩ. "
+        "Khi tâm trí bị cuốn vào lo âu hoặc mất hứng thú, hãy dừng lại vài phút để "
+        "gọi tên cảm xúc (mình đang lo lắng, mệt mỏi hay chán nản?), viết ra những "
+        "việc nằm ngoài tầm kiểm soát để tạm gác sang một bên, và chọn một hành "
+        "động nhỏ dễ hoàn thành để lấy lại cảm giác chủ động."
+    ),
+    "Diem_TheChat": (
+        "Vấn đề trọng tâm nằm ở tín hiệu quá tải của cơ thể. Cơ thể đang phát tín "
+        "hiệu cần nghỉ ngơi thực sự: hãy giảm dần việc thức khuya và đồ uống có "
+        "caffein vào buổi chiều/tối, tạo thói quen hạ nhiệt 20–30 phút trước khi "
+        "ngủ, và cân nhắc trao đổi với bác sĩ hoặc chuyên viên y tế/tham vấn nếu "
+        "tình trạng mất ngủ hoặc đau nhức kéo dài."
+    ),
 }
 
 
@@ -189,10 +231,25 @@ def save_response(response: dict[str, Any]) -> None:
     combined_data.to_csv(DATA_FILE, index=False, encoding="utf-8-sig")
 
 
-def show_recommendations(level: str) -> None:
-    """Hiển thị lời khuyên ứng với mức điểm vừa nhận."""
-    for recommendation in RECOMMENDATIONS[level]:
+def show_recommendations(level: str, highest_groups: list[dict[str, Any]]) -> None:
+    """Hiển thị gợi ý theo tổng điểm và nhóm có điểm trung bình cao nhất."""
+    st.subheader("Lời khuyên theo tổng điểm")
+    recommendations = RECOMMENDATIONS[level]
+    st.markdown(f"**{recommendations[0]}**")
+    st.markdown(recommendations[1])
+    st.markdown("**Hành động cụ thể nên làm:**")
+    for recommendation in recommendations[2:]:
         st.markdown(f"- {recommendation}")
+
+    st.subheader("Lời khuyên theo nguyên nhân nổi bật")
+    if len(highest_groups) > 1:
+        st.caption("Có nhiều nhóm đồng hạng cao nhất; lời khuyên được hiển thị cho từng nhóm.")
+    for group in highest_groups:
+        st.markdown(
+            f"**{group['title']}** — điểm trung bình "
+            f"**{group['average']:.2f}/5**"
+        )
+        st.markdown(GROUP_RECOMMENDATIONS[group["key"]])
 
 
 def render_home() -> None:
@@ -356,22 +413,43 @@ def render_results() -> None:
             }
         )
 
-    st.subheader("Điểm theo nhóm khía cạnh")
-    for row_start in range(0, len(group_results), 2):
-        group_columns = st.columns(2)
-        for column, group in zip(
-            group_columns, group_results[row_start : row_start + 2]
-        ):
-            with column:
-                st.markdown(f"**{group['title']}**")
-                st.metric(
-                    "Điểm nhóm",
-                    f"{group['score']}/{group['question_count'] * 5}",
-                    f"Trung bình {group['average']:.2f}/5",
-                )
-    highest_group = max(group_results, key=lambda group: group["average"])
+    st.subheader("Bảng điểm 4 nhóm khía cạnh")
+    group_score_table = pd.DataFrame(
+        [
+            {
+                "Nhóm khía cạnh": group["title"],
+                "Điểm nhóm": group["score"],
+                "Điểm tối đa": group["question_count"] * 5,
+                "Điểm trung bình (1–5)": round(group["average"], 2),
+            }
+            for group in group_results
+        ]
+    )
+    st.dataframe(
+        group_score_table,
+        column_config={
+            "Nhóm khía cạnh": st.column_config.TextColumn(
+                "Nhóm khía cạnh", width="large"
+            )
+        },
+        width="stretch",
+        hide_index=True,
+    )
+
+    highest_average = max(
+        Fraction(group["score"], group["question_count"])
+        for group in group_results
+    )
+    highest_groups = [
+        group
+        for group in group_results
+        if Fraction(group["score"], group["question_count"]) == highest_average
+    ]
+    highest_group_titles = ", ".join(
+        group["short_title"] for group in highest_groups
+    )
     st.info(
-        f"Nhóm có điểm trung bình cao nhất hiện tại: **{highest_group['short_title']}**. "
+        f"Nhóm có điểm trung bình cao nhất hiện tại: **{highest_group_titles}**. "
         "Đây là gợi ý để tự nhìn nhận, không khẳng định nguyên nhân duy nhất."
     )
 
@@ -419,8 +497,7 @@ def render_results() -> None:
     )
     st.plotly_chart(chart, width="stretch", key="results_group_columns")
 
-    st.subheader(f"Gợi ý dành cho {level.lower()}")
-    show_recommendations(level)
+    show_recommendations(level, highest_groups)
 
 
 def render_admin() -> None:
