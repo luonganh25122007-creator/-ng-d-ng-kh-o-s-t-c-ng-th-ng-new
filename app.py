@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+import hmac
 import os
 from datetime import datetime
 from fractions import Fraction
@@ -177,14 +179,30 @@ def calculate_group_scores(answers: dict[str, int]) -> dict[str, int]:
 
 
 def load_data() -> pd.DataFrame:
-    """Đọc CSV; trả về bảng rỗng nếu tệp chưa tồn tại hoặc chưa có dữ liệu."""
+    """Đọc và kiểm tra CSV cục bộ mà không tự suy diễn kiểu dữ liệu."""
     if not DATA_FILE.exists() or DATA_FILE.stat().st_size == 0:
         return pd.DataFrame(columns=DATA_COLUMNS)
 
     try:
-        data = pd.read_csv(DATA_FILE)
+        with DATA_FILE.open("r", encoding="utf-8-sig", newline="") as source:
+            headers = next(csv.reader(source, strict=True), None)
+            if not headers:
+                return pd.DataFrame(columns=DATA_COLUMNS)
+            if len(headers) != len(set(headers)):
+                raise ValueError("Tệp CSV có tên cột bị trùng lặp.")
+            source.seek(0)
+            data = pd.read_csv(
+                source,
+                dtype=str,
+                keep_default_na=False,
+                on_bad_lines="error",
+            )
     except pd.errors.EmptyDataError:
         return pd.DataFrame(columns=DATA_COLUMNS)
+    except UnicodeDecodeError as error:
+        raise ValueError("Tệp CSV phải được mã hóa UTF-8 hoặc UTF-8 có BOM.") from error
+    except (csv.Error, pd.errors.ParserError) as error:
+        raise ValueError(f"Tệp CSV không hợp lệ hoặc bị lỗi định dạng: {error}") from error
 
     if all(column in data.columns for column in DATA_COLUMNS):
         extra_columns = [column for column in data.columns if column not in DATA_COLUMNS]
@@ -500,6 +518,25 @@ def render_results() -> None:
     show_recommendations(level, highest_groups)
 
 
+def authenticate_admin() -> None:
+    """Xác thực quản trị và xóa mật khẩu khỏi trạng thái phiên."""
+    entered_password = str(st.session_state.get("admin_password_input", ""))
+    is_authenticated = hmac.compare_digest(
+        entered_password.encode("utf-8"),
+        ADMIN_PASSWORD.encode("utf-8"),
+    )
+    st.session_state["admin_authenticated"] = is_authenticated
+    st.session_state["admin_login_error"] = not is_authenticated
+    st.session_state["admin_password_input"] = ""
+
+
+def logout_admin() -> None:
+    """Đăng xuất quản trị khỏi phiên hiện tại."""
+    st.session_state["admin_authenticated"] = False
+    st.session_state["admin_login_error"] = False
+    st.session_state["admin_password_input"] = ""
+
+
 def render_admin() -> None:
     """Hiển thị thống kê tổng hợp sau khi xác thực mật khẩu quản trị."""
     st.header("Quản lý dữ liệu khảo sát")
@@ -514,110 +551,126 @@ def render_admin() -> None:
         )
         return
 
-    entered_password = st.text_input(
-        "Mật khẩu quản trị", type="password", key="admin_password"
-    )
-    if not entered_password:
-        st.info("Nhập mật khẩu quản trị để xem thống kê.")
+    if not st.session_state.get("admin_authenticated", False):
+        with st.form("admin_login_form"):
+            st.text_input(
+                "Mật khẩu quản trị",
+                type="password",
+                key="admin_password_input",
+            )
+            st.form_submit_button(
+                "Đăng nhập",
+                type="primary",
+                on_click=authenticate_admin,
+            )
+        if st.session_state.pop("admin_login_error", False):
+            st.error("Mật khẩu quản trị không chính xác.")
         return
-    if entered_password != ADMIN_PASSWORD:
-        st.error("Mật khẩu quản trị không chính xác.")
-        return
+
+    st.button("Đăng xuất", on_click=logout_admin, key="admin_logout")
 
     try:
         data = load_data()
-    except (OSError, ValueError, pd.errors.ParserError) as error:
+    except (OSError, ValueError) as error:
         st.error(f"Không thể đọc dữ liệu khảo sát: {error}")
         return
 
+    download_data = data.copy()
     if data.empty:
         st.info("Chưa có dữ liệu khảo sát.")
-        return
-
-    all_data = data.copy()
-    numeric_columns = ["Tong_Diem", *(group_key for group_key, _, _, _ in QUESTION_GROUPS)]
-    for column in numeric_columns:
-        all_data[column] = pd.to_numeric(all_data[column], errors="coerce")
-    data = all_data.dropna(subset=numeric_columns)
-
-    if data.empty:
-        st.info(
-            "Chưa có phản hồi hợp lệ theo bộ câu hỏi 15 câu để thống kê. "
-            "Các phản hồi từ biểu mẫu cũ vẫn được giữ lại trong tệp CSV."
-        )
     else:
-        if len(data) < len(all_data):
+        numeric_columns = [
+            "Tong_Diem",
+            *(group_key for group_key, _, _, _ in QUESTION_GROUPS),
+        ]
+        stats_data = data.copy()
+        for column in numeric_columns:
+            stats_data[column] = pd.to_numeric(stats_data[column], errors="coerce")
+        stats_data = stats_data.dropna(subset=numeric_columns)
+
+        if stats_data.empty:
+            st.info(
+                "Chưa có phản hồi hợp lệ theo bộ câu hỏi 15 câu để thống kê. "
+                "Các phản hồi từ biểu mẫu cũ vẫn được giữ lại trong tệp CSV."
+            )
+        else:
+            if len(stats_data) < len(data):
+                st.caption(
+                    f"Bỏ qua {len(data) - len(stats_data)} phản hồi cũ hoặc chưa đủ "
+                    "dữ liệu nhóm khi tính thống kê; các phản hồi này vẫn được giữ "
+                    "trong tệp CSV."
+                )
+
+            group_averages = []
+            for group_key, group_title, _, group_questions in QUESTION_GROUPS:
+                group_averages.append(
+                    {
+                        "Nhóm khía cạnh": group_title.split(": ", maxsplit=1)[-1],
+                        "Điểm trung bình (1–5)": (
+                            stats_data[group_key].mean() / len(group_questions)
+                        ),
+                    }
+                )
+            group_summary = pd.DataFrame(group_averages).sort_values(
+                "Điểm trung bình (1–5)", ascending=False
+            )
+            highest_group = group_summary.iloc[0]
+
+            metric_col, average_col, group_col = st.columns(3)
+            metric_col.metric("Số lượt khảo sát", len(stats_data))
+            average_col.metric(
+                "Điểm trung bình", f"{stats_data['Tong_Diem'].mean():.1f}/75"
+            )
+            group_col.metric(
+                "Nhóm điểm TB cao nhất",
+                highest_group["Nhóm khía cạnh"],
+                f"{highest_group['Điểm trung bình (1–5)']:.2f}/5",
+            )
+
+            st.subheader("Phân tích theo nhóm khía cạnh")
             st.caption(
-                f"Bỏ qua {len(all_data) - len(data)} phản hồi cũ hoặc chưa đủ dữ liệu "
-                "nhóm khi tính thống kê; các phản hồi này vẫn được giữ trong tệp CSV."
+                "Dùng điểm trung bình mỗi câu (1–5) để so sánh công bằng giữa các nhóm "
+                "có số câu hỏi khác nhau."
             )
-
-        group_averages = []
-        for group_key, group_title, _, group_questions in QUESTION_GROUPS:
-            group_averages.append(
-                {
-                    "Nhóm khía cạnh": group_title.split(": ", maxsplit=1)[-1],
-                    "Điểm trung bình (1–5)": (
-                        data[group_key].mean() / len(group_questions)
-                    ),
-                }
+            st.dataframe(group_summary.round(2), width="stretch", hide_index=True)
+            group_chart = px.bar(
+                group_summary,
+                x="Điểm trung bình (1–5)",
+                y="Nhóm khía cạnh",
+                orientation="h",
+                range_x=[0, 5],
+                text="Điểm trung bình (1–5)",
+                color="Điểm trung bình (1–5)",
+                color_continuous_scale=["#A8E6CF", "#F6D98B", "#F2B5C4"],
+                range_color=[1, 5],
+                title="Điểm trung bình theo nhóm",
             )
-        group_summary = pd.DataFrame(group_averages).sort_values(
-            "Điểm trung bình (1–5)", ascending=False
-        )
-        highest_group = group_summary.iloc[0]
+            group_chart.update_layout(
+                yaxis={"categoryorder": "total ascending", "title": None},
+                xaxis={"title": None, "gridcolor": "#E8EAF3"},
+                paper_bgcolor="rgba(0,0,0,0)",
+                plot_bgcolor="rgba(0,0,0,0)",
+                font={"color": "#34405E"},
+                coloraxis_showscale=False,
+                margin={"l": 8, "r": 8, "t": 48, "b": 8},
+            )
+            st.plotly_chart(group_chart, width="stretch", key="admin_group_scores")
 
-        metric_col, average_col, group_col = st.columns(3)
-        metric_col.metric("Số lượt khảo sát", len(data))
-        average_col.metric("Điểm trung bình", f"{data['Tong_Diem'].mean():.1f}/75")
-        group_col.metric(
-            "Nhóm điểm TB cao nhất",
-            highest_group["Nhóm khía cạnh"],
-            f"{highest_group['Điểm trung bình (1–5)']:.2f}/5",
-        )
-
-        st.subheader("Phân tích theo nhóm khía cạnh")
-        st.caption(
-            "Dùng điểm trung bình mỗi câu (1–5) để so sánh công bằng giữa các nhóm "
-            "có số câu hỏi khác nhau."
-        )
-        st.dataframe(group_summary.round(2), width="stretch", hide_index=True)
-        group_chart = px.bar(
-            group_summary,
-            x="Điểm trung bình (1–5)",
-            y="Nhóm khía cạnh",
-            orientation="h",
-            range_x=[0, 5],
-            text="Điểm trung bình (1–5)",
-            color="Điểm trung bình (1–5)",
-            color_continuous_scale=["#A8E6CF", "#F6D98B", "#F2B5C4"],
-            range_color=[1, 5],
-            title="Điểm trung bình theo nhóm",
-        )
-        group_chart.update_layout(
-            yaxis={"categoryorder": "total ascending", "title": None},
-            xaxis={"title": None, "gridcolor": "#E8EAF3"},
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            font={"color": "#34405E"},
-            coloraxis_showscale=False,
-            margin={"l": 8, "r": 8, "t": 48, "b": 8},
-        )
-        st.plotly_chart(group_chart, width="stretch", key="admin_group_scores")
-
-        class_summary = (
-            data.groupby("Lớp", dropna=False)["Tong_Diem"]
-            .agg(["count", "mean"])
-            .rename(columns={"count": "Số lượt khảo sát", "mean": "Điểm trung bình"})
-            .reset_index()
-        )
-        class_summary["Điểm trung bình"] = class_summary["Điểm trung bình"].round(1)
-        st.subheader("Thống kê theo lớp / nhóm / đơn vị")
-        st.dataframe(class_summary, width="stretch", hide_index=True)
+            class_summary = (
+                stats_data.groupby("Lớp", dropna=False)["Tong_Diem"]
+                .agg(["count", "mean"])
+                .rename(
+                    columns={"count": "Số lượt khảo sát", "mean": "Điểm trung bình"}
+                )
+                .reset_index()
+            )
+            class_summary["Điểm trung bình"] = class_summary["Điểm trung bình"].round(1)
+            st.subheader("Thống kê theo lớp / nhóm / đơn vị")
+            st.dataframe(class_summary, width="stretch", hide_index=True)
 
     st.download_button(
         "Tải dữ liệu CSV",
-        data=all_data.to_csv(index=False).encode("utf-8-sig"),
+        data=download_data.to_csv(index=False).encode("utf-8-sig"),
         file_name="stress_data.csv",
         mime="text/csv",
     )

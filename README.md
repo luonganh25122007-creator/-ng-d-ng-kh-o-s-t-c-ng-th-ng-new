@@ -1,43 +1,43 @@
-# Ứng dụng Khảo sát và Phân tích Mức độ Căng thẳng của Học sinh
+# Ứng dụng Khảo sát, Phân tích Đa chiều và Gợi ý Giảm Căng thẳng cho Sinh viên
 
-## Cài đặt và chạy
+Ứng dụng web xây dựng bằng **Python**, **Streamlit**, **Pandas** và **Plotly** nhằm hỗ trợ khảo sát mức độ căng thẳng của sinh viên theo nhiều chiều cạnh, phân tích nhóm nguyên nhân nổi bật, đưa ra gợi ý điều chỉnh phù hợp và cung cấp khu vực quản trị dữ liệu bảo mật.
 
-Mở PowerShell tại thư mục dự án:
+## 1. Mục tiêu và ý nghĩa ứng dụng
+- **Đánh giá có chiều sâu:** Không chỉ dừng ở mức đánh giá tổng quát cao hay thấp, ứng dụng phân tách căng thẳng thành **4 nhóm khía cạnh** để nhận diện đúng điểm nghẽn của từng người học.
+- **Gợi ý hành động thực tế:** Kết hợp mức tổng điểm với nhóm nguyên nhân nổi bật nhất để gợi ý các bước điều chỉnh cụ thể (quản lý thời gian/khối lượng, điều tiết cảm xúc – suy nghĩ, cân bằng kỳ vọng và phục hồi thể chất/giấc ngủ).
+- **Hỗ trợ góc nhìn quản lý giáo dục:** Cung cấp bảng tổng hợp, biểu đồ trực quan và khả năng xuất dữ liệu cho người quản trị/nhóm nghiên cứu theo dõi xu hướng áp lực của người học.
 
-```powershell
-python -m pip install -r requirements.txt
-$env:ADMIN_PASSWORD = "mat-khau-quan-tri"
-python -m streamlit run app.py
+## 2. Cấu trúc thang đo và phân tầng điểm số
+Bộ khảo sát gồm **15 câu hỏi** theo thang đo Likert **1 – 5 điểm** (tổng điểm từ **15 đến 75 điểm**), chia thành 4 nhóm:
+1. **Áp lực học tập & khối lượng công việc (4 câu):** Khối lượng bài tập/đồ án/thi cử, sự trì hoãn/tập trung, lo ngại kết quả học tập và cân bằng lịch trình.
+2. **Kỳ vọng bản thân & áp lực xã hội (4 câu):** Kỳ vọng từ gia đình/thầy cô, so sánh đồng trang lứa, tự trách móc khi chưa đạt kỳ vọng và ngại chia sẻ khó khăn.
+3. **Phản ứng cảm xúc & khả năng kiểm soát (4 câu):** Bồn chồn/dễ cáu gắt, cảm giác mất kiểm soát, suy nghĩ miên man khi nghỉ ngơi và giảm hứng thú/động lực.
+4. **Biểu hiện thể chất & rối loạn sinh hoạt (3 câu):** Giấc ngủ, mệt mỏi/đau nhức cơ thể và rối loạn ăn uống/sinh hoạt.
+
+**Phân tầng mức tổng điểm:**
+- **15 – 30 điểm:** Mức độ thấp (cân bằng và thích ứng ổn định).
+- **31 – 48 điểm:** Mức độ trung bình (có dấu hiệu tích lũy áp lực, cần điều chỉnh sớm).
+- **49 – 62 điểm:** Mức độ cao (quá tải rõ rệt, cần giảm tải và điều chỉnh chủ động).
+- **63 – 75 điểm:** Mức độ rất cao (báo động quá tải, ưu tiên phục hồi thể chất/giấc ngủ và tìm kiếm hỗ trợ).
+
+## 3. Cấu trúc dự án
+```text
+├── app.py              # Ứng dụng chính Streamlit (khảo sát, phân tích, biểu đồ, tab quản trị)
+├── requirements.txt    # Danh sách thư viện phụ thuộc
+├── stress_data.csv     # Dữ liệu phản hồi khảo sát (tự khởi tạo khi chạy nếu chưa có)
+└── README.md           # Tài liệu mô tả và hướng dẫn sử dụng
 ```
 
-Nếu không đặt `ADMIN_PASSWORD`, tab **Quản lý** sẽ bị khóa. Hãy dùng mật khẩu
-riêng, không chia sẻ mật khẩu cho học sinh và không đưa mật khẩu vào mã nguồn.
+## 4. Quản trị dữ liệu
 
-## Khảo sát và cách tính điểm
+Trước khi chạy ứng dụng, đặt biến môi trường `ADMIN_PASSWORD`. Tab **Quản lý**
+yêu cầu đăng nhập; trạng thái xác thực được giữ trong phiên Streamlit và có thể
+kết thúc bằng nút **Đăng xuất**. Chỉ tài khoản đã đăng nhập mới xem thống kê và
+tải CSV. CSV được đọc dưới dạng văn bản UTF-8, kiểm tra tiêu đề và cấu trúc trước
+khi dùng; lỗi đọc/định dạng được hiển thị thay vì bỏ qua.
 
-Biểu mẫu gồm 15 câu thuộc bốn nhóm: áp lực học tập, kỳ vọng và áp lực xã hội,
-cảm xúc và khả năng kiểm soát, biểu hiện thể chất và sinh hoạt. Tất cả câu hỏi
-dùng chung thang Likert 1–5; tổng điểm nằm trong khoảng 15–75. Ứng dụng lưu
-điểm nhóm lần lượt ở các cột `Diem_HocTap`, `Diem_KyVong`, `Diem_CamXuc`,
-`Diem_TheChat` và tổng điểm ở `Tong_Diem`.
+Ví dụ trong PowerShell:
 
-Các khoảng điểm tham khảo: 15–30 (thấp), 31–48 (trung bình), 49–62 (cao) và
-63–75 (rất cao). Biểu mẫu này phục vụ tự đánh giá, không phải công cụ chẩn đoán
-hay bản PSS/ERQ đã được thẩm định.
-
-Phần kết quả hiển thị lời khuyên theo mức tổng điểm và theo nhóm có điểm trung
-bình cao nhất; nếu nhiều nhóm đồng hạng, ứng dụng hiển thị lời khuyên cho tất cả
-các nhóm đó. Bảng phân tích liệt kê điểm và điểm trung bình của cả bốn nhóm.
-
-## Dữ liệu và quyền riêng tư
-
-Kết quả được lưu trong `stress_data.csv` cạnh `app.py`. Tệp này chứa họ tên/mã
-số, lớp và câu trả lời khảo sát; chỉ nên lưu trên máy được nhà trường cho phép,
-giới hạn người truy cập và tuân thủ quy định bảo vệ dữ liệu của nhà trường.
-Không đưa CSV lên kho mã nguồn hoặc chia sẻ công khai. Tệp CSV không được mã hóa
-bởi ứng dụng. Các bản ghi từ biểu mẫu 6 câu cũ được giữ lại trong CSV nhưng
-không được tính chung vào thống kê của biểu mẫu 15 câu.
-
-Đây là khảo sát tham khảo, không chẩn đoán sức khỏe. Học sinh cần trao đổi với
-người lớn đáng tin cậy hoặc nhân viên tư vấn khi gặp khó khăn; trường hợp không
-an toàn cần báo ngay cho người lớn ở gần và dịch vụ khẩn cấp tại địa phương.
+```powershell
+$env:ADMIN_PASSWORD = "mat-khau-quan-tri"
+python -m streamlit run app.py
